@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MiSalud">
+<meta name="theme-color" content="#185FA5">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>MiSalud Familia</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#f4f4f2;color:#1a1a18;}
+input,textarea,button{font-family:inherit;}
+</style>
+</head>
+<body>
+
+<!-- PANTALLA NOMBRE -->
+<div id="pgNombre" style="background:white;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 28px;">
+  <img src="icon-192.png" style="width:80px;height:80px;border-radius:20px;margin-bottom:20px;" alt="MiSalud">
+  <div style="font-size:22px;font-weight:700;margin-bottom:6px;">MiSalud Familia</div>
+  <div style="font-size:14px;color:#888;margin-bottom:36px;text-align:center;">Control de glucosa y tensión</div>
+  <div style="width:100%;max-width:320px;">
+    <label style="font-size:12px;font-weight:600;color:#666;display:block;margin-bottom:8px;">&#191;Cómo te llamas?</label>
+    <input id="inpNombre" type="text" maxlength="30" placeholder="Escribe tu nombre..." autocomplete="name"
+      style="width:100%;height:50px;padding:0 16px;border:2px solid #e0e0e0;border-radius:12px;font-size:18px;background:#f8f8f6;margin-bottom:12px;outline:none;">
+    <button id="btnEntrar" style="width:100%;height:50px;background:#185FA5;color:white;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;">
+      Entrar &#8250;
+    </button>
+    <div id="errNombre" style="color:#A32D2D;font-size:12px;text-align:center;margin-top:8px;display:none;">Por favor escribe tu nombre</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="pgApp" style="display:none;min-height:100vh;flex-direction:column;">
+  <div style="background:#185FA5;padding:12px 14px 10px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10;">
+    <div>
+      <div style="font-size:15px;font-weight:700;color:white;">&#9829; MiSalud</div>
+      <div id="tbSub" style="font-size:11px;color:rgba(255,255,255,.7);margin-top:1px;"></div>
+    </div>
+    <button id="btnCambiar" style="display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:rgba(255,255,255,.2);border:none;font-size:12px;font-weight:600;color:white;cursor:pointer;">
+      <div id="tbAv" style="width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white;">?</div>
+      <span id="tbNm">Usuario</span>
+    </button>
+  </div>
+  <div id="tc" style="flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:58px;"></div>
+  <div style="position:fixed;bottom:0;left:0;right:0;max-width:430px;margin:0 auto;background:white;border-top:1px solid #eee;display:flex;z-index:10;">
+    <button id="nIni" style="flex:1;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;color:#185FA5;border:none;background:none;cursor:pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Inicio</button>
+    <button id="nHis" style="flex:1;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;color:#aaa;border:none;background:none;cursor:pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Historial</button>
+    <button id="nGrf" style="flex:1;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;color:#aaa;border:none;background:none;cursor:pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Gráficas</button>
+    <button id="nExp" style="flex:1;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;color:#aaa;border:none;background:none;cursor:pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Exportar</button>
+  </div>
+</div>
+
+<div id="tst" style="position:fixed;bottom:72px;left:50%;transform:translateX(-50%);background:#111;color:white;padding:9px 18px;border-radius:20px;font-size:12px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap;z-index:999;"></div>
+
+<script>
+var SK_NM='msfam_nombre';
+var SK_D='msfam_datos';
+var MEM=null;
+var CU=null;
+var CF='tod';
+var CM='Ayuno';
+
+function leerD(){try{var r=localStorage.getItem(SK_D);if(r){MEM=JSON.parse(r);return MEM;}}catch(e){}if(MEM)return MEM;MEM={r:[]};return MEM;}
+function guardarD(d){MEM=d;try{localStorage.setItem(SK_D,JSON.stringify(d));}catch(e){}}
+function leerNm(){try{return localStorage.getItem(SK_NM)||'';}catch(e){return '';}}
+function guardarNm(nm){try{localStorage.setItem(SK_NM,nm);}catch(e){}}
+function fDay(ts){var now=new Date(),dt=new Date(ts),diff=Math.floor((now-dt)/86400000);if(diff===0)return'Hoy';if(diff===1)return'Ayer';return dt.toLocaleDateString('es-ES',{day:'numeric',month:'short'});}
+function fTime(ts){return new Date(ts).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});}
+function fRel(ts){var d=fDay(ts),t=fTime(ts);return d==='Hoy'?'Hoy '+t:d+' '+t;}
+function toast(msg){var t=document.getElementById('tst');t.textContent=msg;t.style.opacity='1';setTimeout(function(){t.style.opacity='0';},2200);}
+function iniciales(nm){var p=nm.trim().split(' ');var i=p[0][0].toUpperCase();if(p.length>1)i+=p[p.length-1][0].toUpperCase();return i;}
+
+function entrar(nm){
+  CU=nm.trim();
+  guardarNm(CU);
+  document.getElementById('tbNm').textContent=CU.split(' ')[0];
+  document.getElementById('tbAv').textContent=iniciales(CU);
+  document.getElementById('tbSub').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});
+  document.getElementById('pgNombre').style.display='none';
+  document.getElementById('pgApp').style.display='flex';
+  irTab('ini');
+}
+function volverNombre(){document.getElementById('pgApp').style.display='none';document.getElementById('pgNombre').style.display='flex';document.getElementById('inpNombre').value=CU;}
+
+function irTab(t){
+  var tabs=['ini','his','grf','exp'],ids=['nIni','nHis','nGrf','nExp'];
+  for(var i=0;i<tabs.length;i++)document.getElementById(ids[i]).style.color=tabs[i]===t?'#185FA5':'#aaa';
+  var c=document.getElementById('tc');
+  if(t==='ini')tIni(c);else if(t==='his')tHis(c);else if(t==='grf')tGrf(c);else tExp(c);
+  c.scrollTop=0;
+}
+
+function mkDiv(st,inner){return '<div style="'+st+'">'+inner+'</div>';}
+function card(tit,body){
+  return mkDiv('background:white;border-radius:11px;margin:10px 10px 0;border:1px solid #eee;',
+    mkDiv('padding:10px 12px 8px;border-bottom:1px solid #eee;font-size:10px;font-weight:600;color:#999;text-transform:uppercase;letter-spacing:.06em;',tit)
+    +mkDiv('padding:12px;',body));
+}
+
+function tIni(el){
+  var d=leerD(),gr=[],br=[];
+  for(var i=0;i<d.r.length;i++){
+    if(d.r[i].u===CU&&d.r[i].t==='g')gr.push(d.r[i]);
+    if(d.r[i].u===CU&&d.r[i].t==='b')br.push(d.r[i]);
+  }
+  var lg=gr.length?gr[gr.length-1]:null,lb=br.length?br[br.length-1]:null;
+  var moms=[['Ayuno','Ayuno'],['Antes comer','Antes'],['Despues comer','Despu\xe9s'],['Noche','Noche']];
+  var segs='';
+  for(var m=0;m<moms.length;m++){
+    var act=CM===moms[m][0];
+    var sbg=act?'white':'transparent';
+    var scl=act?'#1a1a18':'#888';
+    var sbs=act?'0 1px 3px rgba(0,0,0,.1)':'none';
+    segs+='<button onclick="selMom(this)" data-m="'+moms[m][0]+'" style="flex:1;padding:6px 2px;border:none;border-radius:6px;font-size:11px;font-weight:500;cursor:pointer;background:'+sbg+';color:'+scl+';box-shadow:'+sbs+';">'+moms[m][1]+'</button>';
+  }
+  var sG=lg?'<b style="font-size:19px;">'+lg.v+'</b><span style="font-size:10px;color:#aaa;"> mg/dL</span><div style="font-size:10px;color:#aaa;margin-top:1px;">'+fRel(lg.ts)+'</div>':'<span style="font-size:14px;color:#ddd;">\u2014</span><div style="font-size:10px;color:#ddd;">Sin datos</div>';
+  var sB=lb?'<b style="font-size:19px;">'+lb.s+'/'+lb.di+'</b>'+(lb.hr?'<span style="font-size:10px;color:#aaa;"> \u2022 '+lb.hr+'ppm</span>':'')+'<div style="font-size:10px;color:#aaa;margin-top:1px;">'+fRel(lb.ts)+'</div>':'<span style="font-size:14px;color:#ddd;">\u2014</span><div style="font-size:10px;color:#ddd;">Sin datos</div>';
+
+  el.innerHTML=
+    '<div style="display:flex;gap:7px;padding:10px 10px 0;">'
+    +'<div style="flex:1;background:white;border-radius:11px;padding:10px;border:1px solid #eee;text-align:center;"><div style="font-size:9px;color:#bbb;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Glucosa</div>'+sG+'</div>'
+    +'<div style="flex:1;background:white;border-radius:11px;padding:10px;border:1px solid #eee;text-align:center;"><div style="font-size:9px;color:#bbb;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Tensi\xf3n</div>'+sB+'</div></div>'
+    +card('Registrar glucosa',
+      '<label style="font-size:11px;font-weight:600;color:#888;display:block;margin-bottom:5px;">VALOR</label>'
+      +'<div style="display:flex;gap:7px;align-items:center;margin-bottom:10px;"><input type="number" id="igv" inputmode="decimal" placeholder="ej. 98" style="flex:1;height:40px;padding:0 11px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:16px;background:#f8f8f6;"><span style="font-size:11px;color:#aaa;width:40px;text-align:center;flex-shrink:0;">mg/dL</span></div>'
+      +'<label style="font-size:11px;font-weight:600;color:#888;display:block;margin-bottom:5px;">MOMENTO</label>'
+      +'<div style="display:flex;gap:3px;background:#f4f4f2;padding:3px;border-radius:8px;margin-bottom:10px;">'+segs+'</div>'
+      +'<label style="font-size:11px;font-weight:600;color:#888;display:block;margin-bottom:5px;">NOTA (opcional)</label>'
+      +'<textarea id="ign" rows="2" placeholder="Ej: despu\xe9s del desayuno..." style="width:100%;padding:8px 11px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;background:#f8f8f6;resize:none;"></textarea>'
+      +'<button id="bSvG" style="width:100%;height:42px;margin-top:10px;background:#185FA5;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;">Guardar glucosa</button>')
+    +card('Registrar tensi\xf3n <span style="font-size:9px;color:#ccc;font-weight:400;text-transform:none;">(opcional)</span>',
+      '<label style="font-size:11px;font-weight:600;color:#888;display:block;margin-bottom:5px;">SIST / DIAST / RITMO</label>'
+      +'<div style="display:flex;gap:5px;align-items:center;margin-bottom:10px;">'
+      +'<input type="number" id="isv" inputmode="decimal" placeholder="125" style="flex:1;height:40px;padding:0 10px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:15px;background:#f8f8f6;min-width:0;">'
+      +'<span style="font-size:16px;color:#ccc;flex-shrink:0;">/</span>'
+      +'<input type="number" id="idv" inputmode="decimal" placeholder="82" style="flex:1;height:40px;padding:0 10px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:15px;background:#f8f8f6;min-width:0;">'
+      +'<span style="font-size:16px;color:#ccc;flex-shrink:0;">\u2665</span>'
+      +'<input type="number" id="ihr" inputmode="decimal" placeholder="72" style="flex:1;height:40px;padding:0 10px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:15px;background:#f8f8f6;min-width:0;">'
+      +'<span style="font-size:10px;color:#aaa;width:28px;text-align:center;flex-shrink:0;">ppm</span></div>'
+      +'<label style="font-size:11px;font-weight:600;color:#888;display:block;margin-bottom:5px;">NOTA (opcional)</label>'
+      +'<textarea id="ibn" rows="2" placeholder="Ej: en reposo..." style="width:100%;padding:8px 11px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:13px;background:#f8f8f6;resize:none;"></textarea>'
+      +'<button id="bSvB" style="width:100%;height:42px;margin-top:10px;background:#3C3489;color:white;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;">Guardar tensi\xf3n</button>')
+    +'<div style="height:10px;"></div>';
+
+  document.getElementById('bSvG').addEventListener('click',function(){
+    var v=parseFloat(document.getElementById('igv').value);
+    if(!v||v<20||v>600){toast('Valor entre 20 y 600');return;}
+    var n=document.getElementById('ign').value.trim();
+    var d=leerD();d.r.push({u:CU,t:'g',v:v,m:CM,n:n,ts:Date.now()});guardarD(d);
+    document.getElementById('igv').value='';document.getElementById('ign').value='';
+    toast('Glucosa guardada \u2713');irTab('ini');
+  });
+  document.getElementById('bSvB').addEventListener('click',function(){
+    var s=parseFloat(document.getElementById('isv').value),di=parseFloat(document.getElementById('idv').value);
+    if(!s||!di){toast('Introduce sist\xf3lica y diast\xf3lica');return;}
+    var hr=parseFloat(document.getElementById('ihr').value)||0;
+    var n=document.getElementById('ibn').value.trim();
+    var d=leerD();d.r.push({u:CU,t:'b',s:s,di:di,hr:hr,n:n,ts:Date.now()});guardarD(d);
+    document.getElementById('isv').value='';document.getElementById('idv').value='';document.getElementById('ihr').value='';document.getElementById('ibn').value='';
+    toast('Tensi\xf3n guardada \u2713');irTab('ini');
+  });
+}
+
+function selMom(btn){
+  var btns=document.querySelectorAll('[data-m]');
+  for(var i=0;i<btns.length;i++){btns[i].style.background='transparent';btns[i].style.color='#888';btns[i].style.boxShadow='none';}
+  btn.style.background='white';btn.style.color='#1a1a18';btn.style.boxShadow='0 1px 3px rgba(0,0,0,.1)';
+  CM=btn.getAttribute('data-m');
+}
+
+function bgG(v){var c=v<70?'#854F0B':v>130?'#A32D2D':'#3B6D11',bg=v<70?'#FAEEDA':v>130?'#FCEBEB':'#EAF3DE',t=v<70?'Baja':v>130?'Alta':'Normal';return '<span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:'+bg+';color:'+c+';">'+t+'</span>';}
+function bgB(s){var c=s<90?'#854F0B':s>140?'#A32D2D':'#3B6D11',bg=s<90?'#FAEEDA':s>140?'#FCEBEB':'#EAF3DE',t=s<90?'Baja':s>140?'Alta':'Normal';return '<span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:#EEEDFE;color:#3C3489;">T</span> <span style="font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:'+bg+';color:'+c+';">'+t+'</span>';}
+
+function tHis(el){
+  var d=leerD(),recs=[];
+  for(var i=d.r.length-1;i>=0;i--){
+    var r=d.r[i];
+    if(r.u!==CU)continue;
+    if(CF==='glu'&&r.t!=='g')continue;
+    if(CF==='ten'&&r.t!=='b')continue;
+    recs.push({r:r,i:i});
+  }
+  var items='';
+  for(var k=0;k<recs.length;k++){
+    var r=recs[k].r,ri=recs[k].i;
+    var db='<button onclick="borrar('+ri+')" style="background:none;border:none;cursor:pointer;color:#ddd;padding:4px;flex-shrink:0;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>';
+    if(r.t==='g'){
+      items+='<div style="display:flex;align-items:center;padding:9px 12px;border-bottom:1px solid #f0f0f0;gap:8px;">'
+        +'<div style="min-width:36px;text-align:center;flex-shrink:0;"><div style="font-size:10px;font-weight:600;color:#666;">'+fDay(r.ts)+'</div><div style="font-size:9px;color:#bbb;">'+fTime(r.ts)+'</div></div>'
+        +'<div style="flex:1;min-width:0;">'+bgG(r.v)+'<div style="font-size:10px;color:#777;margin-top:2px;">'+r.m+(r.n?' &middot; <em style="color:#bbb">'+r.n+'</em>':'')+'</div></div>'
+        +'<div style="text-align:right;flex-shrink:0;"><div style="font-size:14px;font-weight:600;">'+r.v+'</div><div style="font-size:10px;color:#bbb;">mg/dL</div></div>'
+        +db+'</div>';
+    } else {
+      items+='<div style="display:flex;align-items:center;padding:9px 12px;border-bottom:1px solid #f0f0f0;gap:8px;">'
+        +'<div style="min-width:36px;text-align:center;flex-shrink:0;"><div style="font-size:10px;font-weight:600;color:#666;">'+fDay(r.ts)+'</div><div style="font-size:9px;color:#bbb;">'+fTime(r.ts)+'</div></div>'
+        +'<div style="flex:1;min-width:0;">'+bgB(r.s)+(r.hr?' <span style="font-size:10px;color:#aaa;">\u2665'+r.hr+'</span>':'')+(r.n?'<div style="font-size:10px;color:#bbb;margin-top:2px;"><em>'+r.n+'</em></div>':'')+'</div>'
+        +'<div style="text-align:right;flex-shrink:0;"><div style="font-size:14px;font-weight:600;">'+r.s+'/'+r.di+'</div><div style="font-size:10px;color:#bbb;">mmHg</div></div>'
+        +db+'</div>';
+    }
+  }
+  var fp='<div style="display:flex;gap:5px;padding:8px 10px 0;overflow-x:auto;">'
+    +'<button onclick="setF(\'tod\')" style="padding:5px 12px;border-radius:20px;font-size:11px;font-weight:500;border:1.5px solid '+(CF==='tod'?'#185FA5':'#e0e0e0')+';background:'+(CF==='tod'?'#185FA5':'white')+';color:'+(CF==='tod'?'white':'#777')+';cursor:pointer;white-space:nowrap;">Todos</button>'
+    +'<button onclick="setF(\'glu\')" style="padding:5px 12px;border-radius:20px;font-size:11px;font-weight:500;border:1.5px solid '+(CF==='glu'?'#185FA5':'#e0e0e0')+';background:'+(CF==='glu'?'#185FA5':'white')+';color:'+(CF==='glu'?'white':'#777')+';cursor:pointer;white-space:nowrap;">Glucosa</button>'
+    +'<button onclick="setF(\'ten\')" style="padding:5px 12px;border-radius:20px;font-size:11px;font-weight:500;border:1.5px solid '+(CF==='ten'?'#185FA5':'#e0e0e0')+';background:'+(CF==='ten'?'#185FA5':'white')+';color:'+(CF==='ten'?'white':'#777')+';cursor:pointer;white-space:nowrap;">Tensi\xf3n</button>'
+    +'</div>';
+  el.innerHTML=fp
+    +'<div style="background:white;border-radius:11px;margin:8px 10px 0;border:1px solid #eee;">'
+    +(recs.length?items:'<div style="text-align:center;padding:32px;color:#ccc;font-size:13px;">Sin registros a\xfan.</div>')
+    +'</div><div style="height:10px;"></div>';
+}
+function setF(f){CF=f;irTab('his');}
+function borrar(idx){if(!confirm('\xbfEliminar?'))return;var d=leerD();d.r.splice(idx,1);guardarD(d);toast('Eliminado');irTab('his');}
+
+function tGrf(el){
+  var d=leerD(),gr=[],br=[];
+  for(var i=0;i<d.r.length;i++){
+    if(d.r[i].u===CU&&d.r[i].t==='g')gr.push(d.r[i]);
+    if(d.r[i].u===CU&&d.r[i].t==='b')br.push(d.r[i]);
+  }
+  gr=gr.slice(-15);br=br.slice(-10);
+  el.innerHTML=card('Glucosa',gr.length<2?'<div style="text-align:center;padding:20px;color:#ccc;">A\xf1ade al menos 2 registros.</div>':'<canvas id="gc" style="width:100%;height:160px;"></canvas>')
+    +card('Tensi\xf3n',br.length<2?'<div style="text-align:center;padding:20px;color:#ccc;">A\xf1ade al menos 2 registros.</div>':'<canvas id="bc" style="width:100%;height:160px;"></canvas>')
+    +'<div style="height:10px;"></div>';
+  if(gr.length>=2){var gl=[],gv=[];for(var a=0;a<gr.length;a++){gl.push(fDay(gr[a].ts));gv.push(gr[a].v);}setTimeout(function(){drwC('gc',gl,[{d:gv,c:'#185FA5'}],[70,130]);},80);}
+  if(br.length>=2){var bl=[],bs=[],bd=[];for(var b=0;b<br.length;b++){bl.push(fDay(br[b].ts));bs.push(br[b].s);bd.push(br[b].di);}setTimeout(function(){drwC('bc',bl,[{d:bs,c:'#3C3489'},{d:bd,c:'#854F0B'}],[60,140]);},80);}
+}
+function drwC(cid,labels,sets,ref){
+  var cv=document.getElementById(cid);if(!cv)return;
+  var cx=cv.getContext('2d'),W=cv.parentElement.clientWidth,H=160;
+  cv.width=W;cv.height=H;
+  var P={t:12,r:12,b:24,l:32},CW=W-P.l-P.r,CH=H-P.t-P.b;
+  var av=[];for(var i=0;i<sets.length;i++)for(var j=0;j<sets[i].d.length;j++)av.push(sets[i].d[j]);
+  var mn=Math.min.apply(null,av.concat([ref[0]]))-10,mx=Math.max.apply(null,av.concat([ref[1]]))+10,n=labels.length;
+  function sx(i){return P.l+i*(CW/(n-1));}function sy(v){return P.t+CH-(v-mn)/(mx-mn)*CH;}
+  cx.clearRect(0,0,W,H);
+  for(var s=0;s<=4;s++){var t=s/4,y=P.t+CH*t;cx.strokeStyle='rgba(0,0,0,.06)';cx.lineWidth=.5;cx.beginPath();cx.moveTo(P.l,y);cx.lineTo(P.l+CW,y);cx.stroke();cx.fillStyle='#ccc';cx.font='9px sans-serif';cx.textAlign='right';cx.fillText(Math.round(mx-t*(mx-mn)),P.l-2,y+3);}
+  cx.fillStyle='rgba(59,109,17,.08)';cx.fillRect(P.l,sy(ref[1]),CW,sy(ref[0])-sy(ref[1]));
+  for(var di=0;di<sets.length;di++){var ds=sets[di];cx.strokeStyle=ds.c;cx.lineWidth=2;cx.lineJoin='round';cx.beginPath();for(var pi=0;pi<ds.d.length;pi++){pi?cx.lineTo(sx(pi),sy(ds.d[pi])):cx.moveTo(sx(pi),sy(ds.d[pi]));}cx.stroke();for(var dot=0;dot<ds.d.length;dot++){cx.fillStyle=ds.c;cx.beginPath();cx.arc(sx(dot),sy(ds.d[dot]),3,0,Math.PI*2);cx.fill();cx.fillStyle='white';cx.beginPath();cx.arc(sx(dot),sy(ds.d[dot]),1.2,0,Math.PI*2);cx.fill();}}
+  cx.fillStyle='#ccc';cx.font='9px sans-serif';cx.textAlign='center';for(var li=0;li<labels.length;li++)cx.fillText(labels[li],sx(li),H-4);
+}
+
+function tExp(el){
+  var d=leerD(),mio=0;
+  for(var i=0;i<d.r.length;i++)if(d.r[i].u===CU)mio++;
+  el.innerHTML=card('Exportar CSV',
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;"><div><div style="font-size:13px;font-weight:500;">Mis registros</div><div style="font-size:11px;color:#bbb;">'+mio+' de '+CU+'</div></div><button id="bEM" style="padding:7px 14px;border:1.5px solid #e0e0e0;border-radius:8px;background:white;font-size:12px;font-weight:500;cursor:pointer;">Descargar</button></div>')
+    +card('Borrar mis datos',
+    '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;"><div><div style="font-size:13px;font-weight:500;">Borrar mis registros</div><div style="font-size:11px;color:#A32D2D;">No se puede deshacer</div></div><button id="bBr" style="padding:7px 14px;border:1.5px solid #A32D2D;border-radius:8px;background:white;font-size:12px;font-weight:500;color:#A32D2D;cursor:pointer;">Borrar</button></div>')
+    +'<div style="height:10px;"></div>';
+  document.getElementById('bEM').addEventListener('click',function(){expC();});
+  document.getElementById('bBr').addEventListener('click',function(){
+    if(!confirm('\xbfBorrar todos tus registros?'))return;
+    var d=leerD(),k=[];for(var i=0;i<d.r.length;i++)if(d.r[i].u!==CU)k.push(d.r[i]);
+    d.r=k;guardarD(d);toast('Borrado');irTab('exp');
+  });
+}
+
+function expC(){
+  var d=leerD(),recs=[];
+  for(var i=0;i<d.r.length;i++){if(d.r[i].u!==CU)continue;recs.push(d.r[i]);}
+  if(!recs.length){toast('No hay registros');return;}
+  var rows=[['Usuario','Tipo','Fecha','Hora','Glucosa(mg/dL)','Sistolica','Diastolica','Ritmo(ppm)','Momento','Nota']];
+  for(var j=0;j<recs.length;j++){
+    var r=recs[j],dt=new Date(r.ts),f=dt.toLocaleDateString('es-ES'),h=dt.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+    if(r.t==='g')rows.push([CU,'Glucosa',f,h,r.v,'','','',r.m||'',r.n||'']);
+    else rows.push([CU,'Tension',f,h,'',r.s,r.di,r.hr||'','',r.n||'']);
+  }
+  var csv='';
+  for(var ri=0;ri<rows.length;ri++){
+    var cells=[];
+    for(var ci=0;ci<rows[ri].length;ci++)cells.push('"'+String(rows[ri][ci]).replace(/"/g,'""')+'"');
+    csv+=cells.join(',')+'\n';
+  }
+  var blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='misalud_'+CU.replace(/ /g,'_')+'_'+new Date().toISOString().split('T')[0]+'.csv';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  toast('CSV descargado \u2713');
+}
+
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();deferredPrompt=e;
+  setTimeout(function(){
+    if(!deferredPrompt)return;
+    var banner=document.createElement('div');
+    banner.style.cssText='position:fixed;bottom:70px;left:10px;right:10px;background:#185FA5;color:white;border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:500;box-shadow:0 4px 16px rgba(0,0,0,.2);';
+    banner.innerHTML='<div style="font-size:13px;font-weight:500;">\ud83d\udc89 Instalar MiSalud en tu m\xf3vil</div><button id="btnInstall" style="padding:6px 14px;background:white;color:#185FA5;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;">Instalar</button>';
+    document.body.appendChild(banner);
+    document.getElementById('btnInstall').addEventListener('click',function(){
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function(){deferredPrompt=null;banner.remove();});
+    });
+  },3000);
+});
+
+document.getElementById('btnEntrar').addEventListener('click',function(){
+  var nm=document.getElementById('inpNombre').value.trim();
+  if(!nm){document.getElementById('errNombre').style.display='block';return;}
+  document.getElementById('errNombre').style.display='none';
+  entrar(nm);
+});
+document.getElementById('inpNombre').addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.keyCode===13){var nm=document.getElementById('inpNombre').value.trim();if(nm)entrar(nm);}
+});
+document.getElementById('btnCambiar').addEventListener('click',volverNombre);
+document.getElementById('nIni').addEventListener('click',function(){irTab('ini');});
+document.getElementById('nHis').addEventListener('click',function(){irTab('his');});
+document.getElementById('nGrf').addEventListener('click',function(){irTab('grf');});
+document.getElementById('nExp').addEventListener('click',function(){irTab('exp');});
+
+var nmGuardado=leerNm();
+if(nmGuardado){entrar(nmGuardado);}
+</script>
+</body>
+</html>
